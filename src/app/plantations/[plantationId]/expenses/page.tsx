@@ -29,13 +29,15 @@ export default async function Expenses({ params, searchParams }: {
   const { data: { user } } = await client.auth.getUser();
   if (!user) redirect("/sign-in");
 
-  const [plantation, categories, expenses, costCenters, requests] = await Promise.all([
+  const [plantation, categories, expenses, costCenters, requests, decisions, membership] = await Promise.all([
     client.from("plantations").select("name,currency").eq("id", plantationId).maybeSingle(),
     client.from("expense_categories").select("id,name").eq("plantation_id", plantationId).eq("is_active", true).order("name"),
     client.from("expenses").select("id,category_id,cost_center_id,expense_date,description,amount,payment_method,version,status")
       .eq("plantation_id", plantationId).eq("created_by", user.id).order("created_at", { ascending: false }),
     client.from("cost_centers").select("id,name").eq("plantation_id", plantationId).eq("is_active", true).order("name"),
     client.from("approval_requests").select("expense_id,required_roles").eq("submitted_by", user.id),
+    client.from("approval_decisions").select("expense_id,step,decision,comment"),
+    client.from("plantation_members").select("role").eq("plantation_id", plantationId).eq("user_id", user.id).maybeSingle(),
   ]);
   if (plantation.error || categories.error || expenses.error || costCenters.error || requests.error) {
     return <section><h1>Expenses unavailable</h1><p>Check the staging database setup or try again.</p><Link href="/">Your plantations</Link></section>;
@@ -57,6 +59,10 @@ export default async function Expenses({ params, searchParams }: {
       <Link href="/">Your plantations</Link>
       <h1>{draft ? "Edit expense draft" : "New expense"}</h1>
       <p>{plantation.data.name}</p>
+      <nav className="review-actions" aria-label="Plantation tools">
+        {["owner", "manager"].includes(membership.data?.role ?? "") && <Link href={`/plantations/${plantationId}/approvals`}>Review expenses</Link>}
+        {["owner", "accountant"].includes(membership.data?.role ?? "") && <Link href={`/plantations/${plantationId}/ledger`}>Posted journals</Link>}
+      </nav>
       {notice && Object.hasOwn(notices, notice) && <p role={["saved", "submitted"].includes(notice) ? "status" : "alert"}>{notices[notice]}</p>}
       {!categories.data.length && !draft ? <p>Ask an owner or accountant to configure an expense category.</p> : (
         <form action={action} key={draft?.id ?? "new"}>
@@ -116,6 +122,18 @@ export default async function Expenses({ params, searchParams }: {
         const route = requests.data.find((request) => request.expense_id === item.id)?.required_roles ?? [];
         return <li key={item.id}>{item.description} · {format.format(item.amount)}{route.length ? ` · ${route.join(" then ")}` : ""}</li>;
       })}</ul> : <p>No expenses pending approval.</p>}
+      {decisions.error && <p role="alert">Reviewer comments could not be loaded.</p>}
+      {expenses.data.some((item) => ["approved", "rejected"].includes(item.status)) && (
+        <>
+          <h2>Reviewed expenses</h2>
+          <ul>{expenses.data.filter((item) => ["approved", "rejected"].includes(item.status)).map((item) => {
+            const rejection = decisions.data?.find((row) => row.expense_id === item.id && row.decision === "rejected");
+            return <li key={item.id}>{item.description} · {format.format(item.amount)} · {item.status === "approved" ? "Approved and posted" : "Rejected"}
+              {rejection && <p>{rejection.comment}</p>}
+            </li>;
+          })}</ul>
+        </>
+      )}
     </section>
   );
 }

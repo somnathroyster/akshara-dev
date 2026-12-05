@@ -16,3 +16,13 @@ button { color: white; background: #28583d; border: 1px solid #28583d; cursor: p
 .plantation-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; border-top: 1px solid #dce6dd; padding: .75rem 0; }
 .expense-link { display: inline-flex; align-items: center; min-height: 2.75rem; border-radius: .45rem; padding: 0 .8rem; background: #e2f0e6; color: #214b34; font-weight: 700; }
 .expense-link:hover { background: #cee6d6; }
+
+.review-list { padding: 0; list-style: none; }
+.review-list > li { border-top: 1px solid #dce6dd; padding: 1rem 0; }
+.review-list h2 { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.review-list form + form { margin-top: .75rem; }
+.review-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.secondary-button { color: #214b34; background: #f1f5f0; }
+.journal-table { width: 100%; border-collapse: collapse; }
+.journal-table th, .journal-table td { padding: .4rem; border-bottom: 1px solid #dce6dd; text-align: right; }
+.journal-table th:first-child, .journal-table td:first-child { text-align: left; }
