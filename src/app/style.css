@@ -1,0 +1,18 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #202c24; background: #f1f5f0; }
+body { margin: 0; }
+main { max-width: 32rem; margin: 8vh auto; padding: 0 1.25rem; }
+header { font-weight: 700; color: #315b43; margin-bottom: 1rem; }
+section { background: white; border: 1px solid #dce6dd; border-radius: 1rem; padding: clamp(1rem, 5vw, 2rem); }
+h1 { margin: 0 0 1rem; font-size: clamp(1.5rem, 5vw, 2rem); }
+form { display: grid; gap: 1rem; }
+label { display: grid; gap: .4rem; font-weight: 600; }
+input, select, textarea, button { box-sizing: border-box; min-height: 2.75rem; font: inherit; border-radius: .45rem; padding: .6rem .8rem; }
+input, select, textarea { width: 100%; border: 1px solid #8b9c90; }
+button { color: white; background: #28583d; border: 1px solid #28583d; cursor: pointer; }
+:focus-visible { outline: 3px solid #426fcb; outline-offset: 2px; }
+[role="alert"] { color: #931f25; }
+
+.plantation-list { padding: 0; list-style: none; }
+.plantation-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; border-top: 1px solid #dce6dd; padding: .75rem 0; }
+.expense-link { display: inline-flex; align-items: center; min-height: 2.75rem; border-radius: .45rem; padding: 0 .8rem; background: #e2f0e6; color: #214b34; font-weight: 700; }
+.expense-link:hover { background: #cee6d6; }
